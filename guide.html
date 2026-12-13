@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자치회의 진행판 사용설명서</title>
+<meta name="claude:search" content="학생자치회의를 전자칠판에 띄워 진행하는 웹앱의 사용설명서입니다. 시작 방법, 회의 12단계, 손들기 집계와 투표, 휴대폰 의견 받기, 번호 뽑기, 여는 놀이, 회의록 만들기를 그림과 함께 설명합니다. 칠판처럼 짙은 초록 바탕에 분필색 글씨로 꾸민 안내서이자 매뉴얼입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1c17);--ink:light-dark(#14231d,#eef3ef);--soft:light-dark(#4f5f58,#a9bab1);
+  --line:light-dark(#d9e2dd,#263a32);--tile:light-dark(#f2f6f3,#15271f);
+  --board:#1f4438;--board2:#183a2f;--chalk:#f4f7f2;--chalk2:#c9d6cc;--chalk3:#8fa79a;--gold:#ebc15a;--green:#57c08a;--pink:#ee7c9c;--sky:#6fb7ff;--orange:#ffa15c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Black Han Sans","Gothic A1",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:21px}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1200px;margin:0 auto}
+.lede{color:var(--soft);font-size:17px;max-width:62ch;margin-top:10px}
+.scroll{overflow-x:auto}
+kbd{display:inline-block;font:600 14px/1 "Gothic A1",sans-serif;padding:5px 8px;border-radius:6px;background:var(--tile);border:1px solid var(--line);border-bottom-width:3px;color:var(--ink);white-space:nowrap}
+
+/* 첫 화면 */
+.top{background:var(--board);color:var(--chalk)}
+.top .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top h1{font-size:clamp(36px,5vw,52px);line-height:1.05}
+.top .lede{color:var(--chalk2)}
+.addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.addr a{background:var(--gold);color:#14332a;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:12px;min-height:44px;display:inline-flex;align-items:center}
+.addr a:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+.addr small{color:var(--chalk2);font-size:14px}
+.must{margin-top:20px;display:grid;gap:8px;font-size:15px;color:var(--chalk2)}
+.must b{color:var(--chalk)}
+@media(max-width:860px){.top .in{grid-template-columns:1fr}}
+
+/* 칠판 화면 그림 */
+.mock{container-type:inline-size;position:relative}
+.scr{aspect-ratio:16/9;background:var(--board2);border-radius:14px;border:10px solid #2b2b2b;box-shadow:0 24px 50px -20px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;font-size:1.55cqw;color:var(--chalk)}
+.rail{display:flex;gap:1.2em;padding:.6em 1.2em;background:#132f25;color:var(--chalk3);white-space:nowrap;overflow:hidden;font-size:.8em}
+.rail span.on{color:var(--gold);border-bottom:.2em solid var(--gold)}
+.sl{flex:1;padding:1.4em 2.4em;display:flex;flex-direction:column;gap:.7em}
+.sl .ey{color:var(--gold);font-weight:800;font-size:.9em}
+.sl .ti{font-family:"Black Han Sans",sans-serif;font-size:2.6em;line-height:1}
+.gb{border-left:.3em solid var(--gold);background:rgba(235,193,90,.12);padding:.4em .8em;border-radius:.4em;font-size:1.1em}
+.gb b{margin-left:.6em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+.cd{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.18);border-top:.35em solid rgba(255,255,255,.18);border-radius:.6em;padding:.6em;text-align:center}
+.cd.win{border-top-color:var(--green);background:rgba(87,192,138,.14)}
+.cd i{font-style:normal;display:block;font-size:1em;font-weight:600}
+.cd b{display:block;font-size:2.3em;line-height:1.1}
+.cd.win b{color:var(--green)}
+.go{align-self:flex-end;background:var(--gold);color:#14332a;font-weight:800;padding:.4em .9em;border-radius:.5em;font-size:.95em}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.6em 1.2em;background:#132f25;font-size:.85em}
+.ctl span{display:inline-block;padding:.35em .7em;border:1px solid rgba(255,255,255,.2);border-radius:.4em;color:var(--chalk2)}
+.ctl span.hl{border-color:var(--gold);color:var(--gold)}
+.pin{position:absolute;background:var(--gold);color:#14332a;font-weight:800;font-size:max(12px,1.5cqw);line-height:1.2;padding:.35em .6em;border-radius:.5em;box-shadow:0 4px 10px rgba(0,0,0,.35);white-space:nowrap}
+.pin::after{content:"";position:absolute;width:.6em;height:.6em;background:var(--gold);transform:rotate(45deg)}
+.pin.dn::after{left:1em;bottom:-.3em}.pin.up::after{left:1em;top:-.3em}
+.p1{top:-1.4em;left:22%}.p2{top:30%;right:-2%}.p3{bottom:-1.6em;left:4%}.p4{bottom:-1.6em;right:4%}
+@media(max-width:600px){.pin{display:none}.pins{display:grid}}
+.pins{display:none;gap:6px;margin-top:14px;padding:0;list-style:none;font-size:14px;color:var(--chalk2)}
+.pins b{color:var(--gold)}
+
+/* 시작하기 */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px;counter-reset:s}
+.step{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step .n{font-family:"Black Han Sans",sans-serif;font-size:44px;line-height:1;color:var(--board)}
+:root:not([data-theme=light]) .step .n{color:light-dark(var(--board),var(--gold))}
+.step h3{margin:10px 0 6px}
+.step p{color:var(--soft);font-size:15px}
+.fake{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;display:grid;gap:6px}
+.fake div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.fake div:last-child{border:0}
+.fake em{font-style:normal;color:var(--soft)}
+.fbtn{background:var(--board);color:var(--chalk);border-radius:8px;padding:6px 10px;text-align:center;font-weight:800}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* 회의 흐름 */
+.flow{background:var(--board);color:var(--chalk)}
+.flow .lede{color:var(--chalk2)}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:28px}
+.st{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.st .k{color:var(--gold);font-weight:800;font-size:14px}
+.st b{font-size:17px;line-height:1.3}
+.st p{font-size:14px;color:var(--chalk2)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:6px}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(235,193,90,.18);color:var(--gold)}
+.tag.v{background:rgba(87,192,138,.18);color:var(--green)}
+.tag.m{background:rgba(111,183,255,.18);color:var(--sky)}
+.tag.s{background:rgba(238,124,156,.18);color:var(--pink)}
+@media(max-width:1000px){.track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:14px;color:var(--chalk2)}
+
+/* 기능 */
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.feat:first-of-type{border-top:0}
+.feat h3{font-size:clamp(24px,3vw,30px)}
+.feat .lede{font-size:16px}
+.feat ul{margin:14px 0 0;padding-left:1.2em;color:var(--soft);display:grid;gap:6px}
+.feat ul b{color:var(--ink)}
+@media(max-width:820px){.feat{grid-template-columns:1fr}}
+.pic{background:var(--board2);color:var(--chalk);border-radius:16px;padding:clamp(16px,2.5vw,26px);font-size:15px}
+.pic .cap{color:var(--chalk3);font-size:13px;margin-top:10px}
+
+/* 손들기 */
+.vt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vt3 div{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.15);border-top:5px solid var(--c);border-radius:10px;padding:10px;text-align:center}
+.vt3 i{font-style:normal;color:var(--c);font-weight:800;font-size:14px}
+.vt3 b{display:block;font-size:34px;line-height:1.1;margin-top:4px}
+.vt3 kbd{margin-top:6px;background:rgba(255,255,255,.08);color:var(--chalk);border-color:rgba(255,255,255,.2)}
+.meter{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:12px;gap:2px}
+
+/* 실천 투표 */
+.rows{display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12);border-left:5px solid rgba(255,255,255,.15)}
+.row.top{background:rgba(87,192,138,.13);border-left-color:var(--green)}
+.row span{flex:1}
+.row b{font-size:22px;min-width:1.6em;text-align:center}
+.row.top b{color:var(--green)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.chip{background:var(--gold);color:#14332a;font-weight:800;padding:8px 12px;border-radius:10px}
+
+/* 의견 받기 */
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.arr{color:var(--gold);font-size:26px;font-weight:800}
+.box{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;text-align:center;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.box small{color:var(--chalk3);font-size:13px}
+.qr{width:70px;height:70px;background:#fff;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.qr i{background:#111;border-radius:1px}.qr i.o{background:#fff}
+.phone{width:64px;height:110px;border:3px solid #ddd;border-radius:12px;background:#24483c;padding:6px;display:flex;flex-direction:column;gap:5px}
+.phone i{display:block;background:rgba(255,255,255,.25);height:6px;border-radius:3px}
+.phone i.t{height:30px;background:rgba(0,0,0,.3)}
+.phone i.b{background:var(--gold);height:12px}
+.mini{display:grid;gap:4px;width:100%}
+.mini i{font-style:normal;font-size:12px;background:rgba(235,193,90,.14);border:1px solid rgba(235,193,90,.5);border-radius:6px;padding:3px 5px;text-align:left}
+.mini i.x{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:var(--chalk3)}
+@media(max-width:520px){.pipe{grid-template-columns:1fr}.arr{transform:rotate(90deg);justify-self:center}}
+
+/* 뽑기 */
+.draw{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0}
+.draw b{font-family:"Black Han Sans",sans-serif;font-size:72px;line-height:1;color:var(--gold)}
+.draw span{font-size:36px;color:var(--chalk3)}
+.seg{display:flex;justify-content:center;gap:6px}
+.seg i{font-style:normal;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:var(--chalk2)}
+.seg i.on{background:var(--gold);border-color:var(--gold);color:#14332a;font-weight:800}
+.used{text-align:center;color:var(--chalk3);font-size:13px;margin-top:8px}
+
+/* 놀이 */
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.games div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px}
+.games b{display:block;font-size:14px}
+.games small{color:var(--chalk3);font-size:12px;line-height:1.3;display:block}
+
+/* 노래 */
+.player{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px}
+.play{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#14332a;display:grid;place-items:center;font-weight:800;flex:none}
+.prog{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.prog i{display:block;height:100%;width:38%;background:var(--gold)}
+.lyr{font-size:22px;line-height:1.5;margin-bottom:12px}
+
+/* 회의록 */
+.paper{background:#fff;color:#14231d;border-radius:10px;padding:16px;font-size:13px}
+.paper h4{margin:0 0 10px;text-align:center;font-size:17px}
+.paper table{width:100%;border-collapse:collapse}
+.paper td,.paper th{border:1px solid #333;padding:5px 7px;text-align:left;vertical-align:top}
+.paper th{background:#edf1ec;width:30%;white-space:nowrap}
+.outs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.outs i{font-style:normal;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25)}
+
+/* 단축키 */
+table.keys{width:100%;border-collapse:collapse;margin-top:24px}
+.keys th,.keys td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.keys th{font-size:14px;color:var(--soft);font-weight:600}
+.keys td:first-child{white-space:nowrap}
+.keys td:last-child{color:var(--soft)}
+
+/* 설정 · 주의 */
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.grid2 div{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2 b{display:block;font-size:17px;margin-bottom:6px}
+.grid2 p{color:var(--soft);font-size:15px}
+@media(max-width:900px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.warn{background:var(--board);color:var(--chalk)}
+.faq{display:grid;gap:10px;margin-top:24px}
+.faq details{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px 16px}
+.faq summary{cursor:pointer;font-weight:800;font-size:17px;min-height:28px}
+.faq summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
+.faq p{margin-top:8px;color:var(--chalk2)}
+.faq b{color:var(--chalk)}
+
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .in{display:flex;gap:4px;padding:6px max(5vw,16px) 6px;max-width:none}
+nav.toc a{flex:none;text-decoration:none;font-size:15px;font-weight:600;color:var(--soft);padding:10px 12px;border-radius:8px}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--ink);background:var(--tile)}
+@media(max-width:900px){nav.toc{position:static}}
+footer{font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>자치회의 진행판 사용설명서</h1>
+      <p class="lede">전자칠판에 띄워 두고 순서대로 넘기기만 하면 학생자치회의가 진행되고, 회의가 끝나면 회의록이 저절로 만들어집니다. 설치도 로그인도 필요 없습니다.</p>
+      <div class="addr">
+        <a href="https://lkb747-del.github.io/jachihoe/">lkb747-del.github.io/jachihoe</a>
+        <small>크롬이나 엣지로 여세요</small>
+      </div>
+      <div class="must">
+        <span><b>준비물</b> 인터넷이 되는 전자칠판(또는 PC + 화면), 키보드나 마우스</span>
+        <span><b>선택</b> 학생 휴대폰 — 의견을 휴대폰으로 받을 때만</span>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="scr" role="img" aria-label="회의 진행 화면: 위쪽에 진행 순서, 가운데에 생활 목표 투표 카드, 아래쪽에 조작 단추가 있습니다">
+        <div class="rail"><span>개회</span><span>여는 놀이</span><span>01 국민의례</span><span>04 반성</span><span class="on">05 다음달 생활 목표</span><span>06 실천내용</span><span>07 건의사항</span><span>폐회</span></div>
+        <div class="sl">
+          <div class="ey">05</div>
+          <div class="ti">다음달 생활 목표</div>
+          <div class="cards">
+            <div class="cd win"><i>인사를 잘하자</i><b>11</b></div>
+            <div class="cd"><i>복도에서 뛰지 않기</i><b>9</b></div>
+            <div class="cd"><i>급식 남기지 않기</i><b>4</b></div>
+          </div>
+          <div class="go">이 주제로 정하기</div>
+        </div>
+        <div class="ctl">
+          <div><span>나가기</span> <span>전체화면</span> <span class="hl">번호 뽑기</span> <span class="hl">의견 받기</span></div>
+          <div><span>가 − +</span> <span>이전</span> <span class="hl">다음</span></div>
+        </div>
+      </div>
+      <span class="pin dn p1">진행 순서 — 눌러서 바로 이동</span>
+      <span class="pin up p2" style="top:46%">표가 가장 많은 후보가 초록색</span>
+      <span class="pin up p3">휴대폰 의견 · 발표자 뽑기</span>
+      <span class="pin up p4">화살표 키로도 넘김</span>
+      <ul class="pins">
+        <li><b>위쪽 띠</b> 진행 순서 — 눌러서 바로 이동</li>
+        <li><b>가운데</b> 표가 가장 많은 후보가 초록색</li>
+        <li><b>아래 왼쪽</b> 휴대폰 의견 · 발표자 뽑기</li>
+        <li><b>아래 오른쪽</b> 이전 · 다음 (화살표 키로도 넘김)</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="차례"><div class="in scroll">
+  <a href="#start">시작하기</a><a href="#flow">회의 흐름</a><a href="#vote">손들기 · 투표</a><a href="#phone">휴대폰 의견</a><a href="#draw">번호 뽑기</a><a href="#games">여는 놀이</a><a href="#songs">노래</a><a href="#record">회의록</a><a href="#keys">단축키</a><a href="#settings">설정</a><a href="#faq">알아둘 점</a>
+</div></nav>
+
+<section class="band" id="start">
+  <div class="in">
+    <h2>처음 한 번, 그리고 매달 3분이면 준비 끝</h2>
+    <p class="lede">처음 열 때만 우리 반 정보를 넣고, 그다음부터는 회의마다 사회자와 기록자만 적으면 됩니다.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>주소 열기</h3><p>전자칠판에서 크롬이나 엣지로 앱 주소를 엽니다. 즐겨찾기에 넣어 두면 편합니다.</p></div>
+      <div class="step"><div class="n">2</div><h3>처음 설정</h3><p>처음 열면 나오는 칸에 넣고 <b>다 됐습니다</b>.</p>
+        <div class="fake"><div><em>학교 이름</em>의령초등학교</div><div><em>학급</em>5학년 2반</div><div><em>담임</em>홍길동</div><div><em>학급 인원</em>24</div></div></div>
+      <div class="step"><div class="n">3</div><h3>회의 준비하기</h3><p>회차 · 날짜 · 사회자 · 기록자 · 참석 인원을 적습니다. 지난달 정한 목표와 약속은 저절로 따라옵니다.</p>
+        <div class="fake"><div><em>회차</em>제 5회</div><div><em>사회자</em>김민준</div><div><em>참석 인원</em>23</div></div></div>
+      <div class="step"><div class="n">4</div><h3>회의 시작</h3><p><b>회의 시작</b> → 아래쪽 <b>전체화면</b>. 이제 <kbd>→</kbd> 키로 한 화면씩 넘기며 진행합니다.</p>
+        <div class="fake"><div class="fbtn">회의 시작</div></div></div>
+    </div>
+    <p class="lede" style="margin-top:18px;font-size:14px">그림 속 이름과 숫자는 예시입니다.</p>
+  </div>
+</section>
+
+<section class="band flow" id="flow">
+  <div class="in">
+    <h2>회의는 12개 화면을 차례로 넘기면 됩니다</h2>
+    <p class="lede">위쪽 띠에서 화면 이름을 누르면 순서를 건너뛸 수도 있습니다. 내용이 들어간 화면은 띠에 표시가 남습니다.</p>
+    <div class="track" id="track"></div>
+    <div class="legend"><span class="tag s">소리</span> 맹세 · 노래 재생 <span class="tag">손들기</span> 인원 세기 <span class="tag v">투표</span> 후보 표결 <span class="tag m">휴대폰</span> 의견 받기</div>
+  </div>
+</section>
+
+<section class="band" id="vote">
+  <div class="in">
+    <div class="feat">
+      <div>
+        <h3>반성 — 손 든 사람을 숫자 키로 셉니다</h3>
+        <p class="lede">지난달 정한 주제와 약속이 화면에 나오고, 얼마나 잘 지켰는지 거수로 셉니다.</p>
+        <ul>
+          <li>손 든 사람 수만큼 <kbd>1</kbd> 잘 지켜짐 · <kbd>2</kbd> 보통 · <kbd>3</kbd> 잘 안 지켜짐</li>
+          <li>잘못 눌렀으면 <kbd>Shift</kbd> 와 함께 눌러 하나 뺍니다</li>
+          <li>아래 막대에 비율이 바로 나타나고, 회의록에 그대로 들어갑니다</li>
+        </ul>
+      </div>
+      <div class="pic" role="img" aria-label="반성 화면 예시: 잘 지켜짐 16명, 보통 5명, 잘 안 지켜짐 2명">
+        <div class="vt3">
+          <div style="--c:var(--green)"><i>잘 지켜짐</i><b>16</b><kbd>1</kbd></div>
+          <div style="--c:var(--gold)"><i>보통</i><b>5</b><kbd>2</kbd></div>
+          <div style="--c:var(--pink)"><i>잘 안 지켜짐</i><b>2</b><kbd>3</kbd></div>
+        </div>
+        <div class="meter"><span style="flex:16;background:var(--green)"></span><span style="flex:5;background:var(--gold)"></span><span style="flex:2;background:var(--pink)"></span></div>
+        <p class="cap">예시 화면</p>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <h3>생활 목표 — 후보 하나를 투표로</h3>
+        <p class="lede">의견으로 나온 후보를 올리고, 후보 번호와 같은 숫자 키로 표를 셉니다.</p>
+        <ul>
+          <li>후보는 직접 적거나, <b>자주 쓰는 주제</b>를 눌러 넣거나, 휴대폰 의견에서 가져옵니다 (8개까지)</li>
+          <li><kbd>1</kbd> ~ <kbd>9</kbd> 키 = 그 번호 후보에 한 표</li>
+          <li>표가 가장 많은 후보가 초록색이 되고 <b>이 주제로 정하기</b>가 나타납니다</li>
+          <li>표가 같으면 정하기 단추 대신 다시 세라는 안내가 나옵니다</li>
+        </ul>
+      </div>
+      <div class="pic" role="img" aria-label="생활 목표 투표 예시: 인사를 잘하자 11표로 1등">
+        <div class="cards" style="font-size:15px">
+          <div class="cd win"><i>인사를 잘하자</i><b>11</b></div>
+          <div class="cd"><i>복도에서 뛰지 않기</i><b>9</b></div>
+          <div class="cd"><i>급식 남기지 않기</i><b>4</b></div>
+        </div>
+        <div class="bar"><span>모두 24표</span><span class="chip">이 주제로 정하기</span></div>
+        <p class="cap">예시 화면</p>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <h3>실천내용 — 많이 받은 순서로 여러 개를</h3>
+        <p class="lede">약속은 여러 가지라서, 표를 센 뒤 많은 순서로 몇 개를 정할지 고릅니다.</p>
+        <ul>
+          <li><b>투표</b> 탭에서 후보를 넣고 <kbd>1</kbd> ~ <kbd>9</kbd> 키로 셉니다 (9개까지)</li>
+          <li><b>많은 순서로 3개</b> 옆의 − + 로 개수를 바꿉니다</li>
+          <li><b>이 3개로 정하기</b> → <b>정해진 약속</b> 탭으로 옮겨집니다. 직접 적은 약속은 그대로 남습니다</li>
+          <li>정해진 생활 목표가 화면 위에 늘 보입니다</li>
+        </ul>
+      </div>
+      <div class="pic" role="img" aria-label="실천내용 투표 예시: 위의 세 개가 초록색으로 선택됨">
+        <div class="gb" style="margin-bottom:10px">다음 달 생활 목표<b>복도에서 뛰지 않기</b></div>
+        <div class="rows">
+          <div class="row top"><span>걸어서 다니기</span><b>15</b></div>
+          <div class="row top"><span>모퉁이에서 천천히 걷기</span><b>12</b></div>
+          <div class="row top"><span>친구가 뛰면 말해 주기</span><b>9</b></div>
+          <div class="row"><span>계단에서 조심하기</span><b>4</b></div>
+        </div>
+        <div class="bar"><span>많은 순서로 <b>3</b>개</span><span class="chip">이 3개로 정하기</span></div>
+        <p class="cap">예시 화면</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="phone" style="background:var(--tile)">
+  <div class="in">
+    <div class="feat" style="border:0">
+      <div>
+        <h3>휴대폰 의견 받기 — 발표가 어려운 아이도 말할 수 있게</h3>
+        <p class="lede">여는 놀이 · 반성 · 생활 목표 · 실천내용 · 건의사항 화면 아래의 <b>의견 받기</b>를 누르면 QR이 뜹니다. 학생은 로그인 없이 찍어서 글을 보내고, 칠판에 카드로 바로 올라옵니다.</p>
+        <ul>
+          <li>칠판 화면을 넘기면 학생 휴대폰의 질문도 따라 바뀝니다 (15초쯤 걸릴 수 있음)</li>
+          <li>나쁜 말이나 <b>ㅋㅋㅋ</b> 같은 글은 가려진 채로 도착합니다. 눌러서 확인하고, 넣지 않을 글은 <b>×</b></li>
+          <li><b>고른 N개 넣기</b> → 건의사항 목록, 투표 후보 등 그 화면에 맞는 곳으로 들어갑니다</li>
+          <li>학생 이름은 받지 않습니다. 넣거나 지운 글은 서버에서 바로 없어지고, 남은 글은 하루 뒤 지워집니다</li>
+        </ul>
+      </div>
+      <div class="pic">
+        <div class="pipe">
+          <div class="box"><div class="qr" id="qr" aria-hidden="true"></div><b>칠판</b><small>QR과 6자리 코드</small></div>
+          <span class="arr" aria-hidden="true">→</span>
+          <div class="box"><div class="phone" aria-hidden="true"><i></i><i class="t"></i><i class="b"></i></div><b>학생 휴대폰</b><small>질문 · 글 · 보내기</small></div>
+          <span class="arr" aria-hidden="true">→</span>
+          <div class="box"><div class="mini"><i>급식에 과일 더 주세요</i><i>그네 고쳐 주세요</i><i class="x">가려진 글 · 눌러서 보기</i></div><b>칠판 카드</b><small>골라서 넣기</small></div>
+        </div>
+        <p class="cap">학생이 보낸 글은 선생님 칠판에서만 보이고, 친구들끼리는 서로의 글을 볼 수 없습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="draw">
+  <div class="in">
+    <div class="feat" style="border:0">
+      <div>
+        <h3>번호 뽑기 — 골고루, 한 번씩</h3>
+        <p class="lede">아무도 손을 들지 않을 때 발표할 사람을 정합니다. 어느 화면에서든 <kbd>R</kbd> 키나 <b>번호 뽑기</b>.</p>
+        <ul>
+          <li><b>한 명 · 짝 · 모둠</b> 중에서 고릅니다</li>
+          <li>한 번 나온 사람은 다시 나오지 않습니다. 모두 나오면 <b>처음부터</b></li>
+          <li>설정 → <b>뽑기 명단</b>에 이름을 넣으면 번호 대신 이름으로 뽑힙니다</li>
+          <li>창 안에서 <kbd>스페이스</kbd> 로 뽑기, <kbd>Esc</kbd> 로 닫기</li>
+        </ul>
+      </div>
+      <div class="pic" role="img" aria-label="번호 뽑기 예시: 짝 뽑기로 7번과 12번">
+        <div class="seg"><i>한 명</i><i class="on">짝</i><i>모둠</i></div>
+        <div class="draw"><b>7</b><span>+</span><b>12</b></div>
+        <p class="used">1~24번 · 남은 18명 · 이미 나온 번호 3, 15, 21, 9</p>
+        <p class="cap">예시 화면</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="games" style="background:var(--tile)">
+  <div class="in">
+    <div class="feat" style="border:0">
+      <div>
+        <h3>여는 놀이 — 회의 전 3분, 아홉 가지</h3>
+        <p class="lede">개회 다음 화면에서 놀이 카드 하나를 누르면 시작합니다. 놀이 중에는 <kbd>스페이스</kbd> 가 놀이 단추(다음 문제 · 정답 보기), <kbd>Esc</kbd> 가 놀이 고르기입니다.</p>
+        <ul>
+          <li>놀이 중에는 스페이스를 눌러도 화면이 넘어가지 않습니다. 넘길 때는 <kbd>→</kbd></li>
+          <li>질문 · 밸런스 · OX · 초성 · 텔레파시 문제는 설정에서 고칠 수 있습니다</li>
+          <li>필요 없으면 설정에서 여는 놀이 화면을 끌 수 있습니다</li>
+        </ul>
+      </div>
+      <div class="pic"><div class="games" id="gamelist"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="songs">
+  <div class="in">
+    <div class="feat" style="border:0">
+      <div>
+        <h3>맹세 · 애국가 · 교가가 앱 안에 들어 있습니다</h3>
+        <p class="lede">해당 화면으로 넘어가면 가사가 크게 뜨고 소리가 나옵니다. 브라우저가 자동 재생을 막으면 화면 아래 <b>▶</b> 를 한 번 누르거나 <kbd>P</kbd> 키를 누릅니다.</p>
+        <ul>
+          <li>재생 줄에 <b>▶ 를 눌러 재생하세요</b>가 보이면 ▶ 를 누르면 됩니다</li>
+          <li>시간이 흐르는데 소리가 없으면 전자칠판 볼륨을 확인합니다</li>
+          <li>다른 학교 교가로 바꾸려면 설정 → <b>교가</b>(가사), <b>음원</b>(파일)</li>
+        </ul>
+      </div>
+      <div class="pic" role="img" aria-label="애국가 화면 예시: 가사와 재생 줄">
+        <p class="lyr">동해물과 백두산이 마르고 닳도록<br>하느님이 보우하사 우리나라 만세</p>
+        <div class="player"><span class="play">▶</span><span class="prog"><i></i></span><span>0:26 / 1:07</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="record" style="background:var(--tile)">
+  <div class="in">
+    <div class="feat" style="border:0">
+      <div>
+        <h3>회의가 끝나면 회의록이 완성되어 있습니다</h3>
+        <p class="lede">폐회사 화면의 <b>회의록 만들기</b>, 또는 첫 화면 회의 목록의 <b>회의록</b>을 누릅니다. 학교 양식과 같은 표로 정리됩니다.</p>
+        <ul>
+          <li><b>인쇄 · PDF</b> — 바로 인쇄하거나 PDF로 저장</li>
+          <li><b>글자로 복사</b> — 한글 문서에 붙여 넣기</li>
+          <li>지난 회의는 목록에서 <b>이어서 진행 · 수정 · 회의록 · 삭제</b></li>
+        </ul>
+      </div>
+      <div class="pic">
+        <div class="paper" role="img" aria-label="회의록 예시">
+          <h4>제 5회 학급 학생자치위원회 회의록</h4>
+          <table>
+            <tr><th>이번 달 주제</th><td>인사를 잘하자 — 잘 지켜짐 16 · 보통 5 · 잘 안 지켜짐 2</td></tr>
+            <tr><th>다음 달 주제</th><td>복도에서 뛰지 않기</td></tr>
+            <tr><th>우리 약속</th><td>1. 걸어서 다니기<br>2. 모퉁이에서 천천히 걷기<br>3. 친구가 뛰면 말해 주기</td></tr>
+            <tr><th>건의사항</th><td>급식에 과일을 더 주세요</td></tr>
+          </table>
+        </div>
+        <div class="outs"><i>인쇄 · PDF</i><i>글자로 복사</i></div>
+        <p class="cap">예시 회의록</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="keys">
+  <div class="in">
+    <h2>키보드만 있으면 마우스 없이도 진행됩니다</h2>
+    <div class="scroll">
+      <table class="keys">
+        <thead><tr><th>키</th><th>하는 일</th><th>쓰는 화면</th></tr></thead>
+        <tbody id="keyrows"></tbody>
+      </table>
+    </div>
+    <p class="lede" style="font-size:15px;margin-top:14px">숫자 키를 눌러도 반응이 없으면 글 쓰는 칸에 커서가 있는 것입니다. 칠판의 빈 곳을 한 번 누르고 다시 누르세요.</p>
+  </div>
+</section>
+
+<section class="band" id="settings" style="background:var(--tile)">
+  <div class="in">
+    <h2>설정에서 우리 반에 맞게 바꿀 수 있는 것</h2>
+    <p class="lede">첫 화면 오른쪽 위 <b>설정</b>에서 바꿉니다. 바꾼 내용은 바로 저장됩니다.</p>
+    <div class="grid2" id="setlist"></div>
+  </div>
+</section>
+
+<section class="band warn" id="faq">
+  <div class="in">
+    <h2>꼭 알아둘 점</h2>
+    <div class="faq">
+      <details open><summary>기록은 그 컴퓨터의 브라우저에만 저장됩니다</summary>
+        <p>다른 컴퓨터나 다른 브라우저로 열면 기록이 보이지 않습니다. 학교 PC가 재부팅할 때 초기화된다면 기록이 지워질 수 있으니, <b>회의가 끝나면 회의록을 인쇄하거나 저장</b>하세요. 설정 맨 아래 <b>백업</b> 글자를 복사해 두면 다른 컴퓨터에서 되살릴 수 있습니다.</p></details>
+      <details><summary>휴대폰 의견을 쓰기 전에 학교망에서 시험해 보세요</summary>
+        <p>학교 와이파이에서 앱 주소(github.io)가 열리는지, 학생 휴대폰으로 QR을 찍어 글이 칠판에 올라오는지 한 번 확인하세요. 학생 글은 구글 서버(서울)에 잠시 저장되며 이름은 받지 않습니다.</p></details>
+      <details><summary>소리가 나지 않아요</summary>
+        <p>화면 아래 재생 줄의 글을 보세요. <b>▶ 를 눌러 재생하세요</b>면 ▶ 를, 시간이 흐르는데 조용하면 전자칠판 볼륨을, <b>소리 파일을 열지 못했습니다</b>면 설정 → 음원에서 파일을 다시 넣으세요.</p></details>
+      <details><summary>화면 글자가 작거나 커요</summary>
+        <p>진행 화면 아래 <b>가 − +</b> 단추나 키보드 <kbd>+</kbd> <kbd>−</kbd> 로 70%~200% 사이에서 바꿉니다. 전자칠판 크기에 맞춰 한 번만 정하면 기억됩니다.</p></details>
+      <details><summary>잘못 넣은 후보나 약속을 지우고 싶어요</summary>
+        <p>각 항목 옆의 <b>×</b> 로 뺍니다. 회의가 끝난 뒤에도 회의 목록의 <b>수정</b>이나 <b>이어서 진행</b>으로 들어가 고칠 수 있습니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="in">자치회의 진행판 · 앱 주소 <a href="https://lkb747-del.github.io/jachihoe/">lkb747-del.github.io/jachihoe</a></div></footer>
+
+<script>
+{
+  const STEPS=[
+    ["개회","표지","회차 · 날짜 · 사회자 · 기록자",[]],
+    ["놀이","여는 놀이","놀이 아홉 가지 중 하나",["m"]],
+    ["01","국민의례","",[]],
+    ["02","국기에 대한 맹세","맹세문 낭독",["s"]],
+    ["03","애국가 제창","1절 가사와 반주",["s"]],
+    ["04","이번달 실천내용 반성","지난달 약속 돌아보기",["h","m"]],
+    ["05","다음달 생활 목표","후보 하나 정하기",["v","m"]],
+    ["06","다음달 실천내용","약속 여러 개 정하기",["v","m"]],
+    ["07","건의사항","바라는 점 모으기",["m"]],
+    ["08","선생님 말씀","요약해 적으면 회의록에",[]],
+    ["09","교가 제창","가사와 반주",["s"]],
+    ["폐회","폐회사","오늘 정한 내용 한눈에",[]]
+  ];
+  const TAG={s:["s","소리"],h:["","손들기"],v:["v","투표"],m:["m","휴대폰"]};
+  document.getElementById("track").innerHTML=STEPS.map(([k,b,p,t])=>
+    `<div class="st"><span class="k">${k}</span><b>${b}</b>${p?`<p>${p}</p>`:""}<div class="tags">${t.map(x=>`<span class="tag ${TAG[x][0]}">${TAG[x][1]}</span>`).join("")}</div></div>`).join("");
+
+  const GAMES=[["오늘의 질문","질문에 답하며 서로 알기"],["밸런스 게임","둘 중 하나 고르고 이유 말하기"],["화면과 가위바위보","끝까지 남은 친구가 첫 발표자"],["OX 퀴즈","학교생활 · 안전 상식"],["초성 퀴즈","초성 보고 낱말 맞히기"],["사라진 그림 찾기","무엇이 없어졌을까?"],["몸으로 말해요","말없이 몸으로 설명"],["텔레파시","하나 둘 셋! 같은 낱말"],["짝 · 모둠 정하기","한 명 · 짝 · 모둠 뽑기"]];
+  document.getElementById("gamelist").innerHTML=GAMES.map(([n,d])=>`<div><b>${n}</b><small>${d}</small></div>`).join("");
+
+  const KEYS=[
+    ["<kbd>→</kbd> <kbd>←</kbd>","다음 화면 · 이전 화면","모든 화면"],
+    ["<kbd>스페이스</kbd>","다음 화면 (놀이 중에는 놀이 단추)","모든 화면"],
+    ["<kbd>P</kbd>","맹세 · 노래 재생과 멈춤","맹세 · 애국가 · 교가"],
+    ["<kbd>R</kbd>","번호 뽑기 창 열기","모든 화면"],
+    ["<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>","잘 지켜짐 · 보통 · 잘 안 지켜짐에 한 명 더","04 반성"],
+    ["<kbd>1</kbd> ~ <kbd>9</kbd>","그 번호 후보에 한 표 더","05 생활 목표 · 06 실천내용"],
+    ["<kbd>Shift</kbd> + 숫자","한 명 · 한 표 빼기","04 · 05 · 06"],
+    ["<kbd>+</kbd> <kbd>−</kbd>","칠판 글자 크게 · 작게","모든 화면"],
+    ["<kbd>Esc</kbd>","열린 창 닫기, 놀이 고르기로","모든 화면"]
+  ];
+  document.getElementById("keyrows").innerHTML=KEYS.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+
+  const SETS=[
+    ["학교 · 학급 · 담임","회의록 머리와 서명란에 들어갑니다. 학급 인원은 새 회의와 번호 뽑기의 기본값입니다."],
+    ["학생 의견 받는 곳","앱 안의 의견함(기본), 패들렛, 구글 설문지 중에서 고릅니다."],
+    ["교가 · 음원","교가 제목과 가사, 맹세 · 애국가 · 교가 소리 파일을 바꾸고, 자동 재생을 켜고 끕니다."],
+    ["회의 주제 후보","생활 목표 화면의 자주 쓰는 주제 목록입니다."],
+    ["여는 놀이","놀이 화면 켜고 끄기, 효과음, 질문 · 밸런스 · OX · 초성 · 텔레파시 문제 고치기."],
+    ["뽑기 명단","이름을 넣으면 번호 대신 이름으로 뽑습니다. 이 컴퓨터에만 저장됩니다."],
+    ["글자 크기","전자칠판에서 읽기 좋게 70%~200%."],
+    ["국민의례 문구","맹세문과 애국가 가사를 고칩니다."],
+    ["백업","모든 기록을 글자로 복사해 두었다가 다른 컴퓨터에서 되살립니다."]
+  ];
+  document.getElementById("setlist").innerHTML=SETS.map(([b,p])=>`<div><b>${b}</b><p>${p}</p></div>`).join("");
+
+  /* 그림용 QR 무늬 (실제로 찍히는 코드는 아님) */
+  const Q="1111111100000110111011011101101110110000011111111".split("");
+  document.getElementById("qr").innerHTML=Q.map(c=>`<i class="${c==="1"?"":"o"}"></i>`).join("");
+}
+</script>
+</body>
+</html>
